@@ -10,6 +10,29 @@
 (() => {
   const AVISOS = [
     {
+      id: 'oviedo-2026-12',
+      closes: '2026-12-20',
+      image: 'images/scenes/oviedo-solicitudes.jpg',
+      es: {
+        badge: 'Solicitudes abiertas',
+        title: 'Próximo viaje: Oviedo',
+        text: '¿Antepasados en Asturias? Archivo Diocesano de Oviedo. Solicitudes hasta el 20 de diciembre.',
+        action: 'Ver el cartel y reservar',
+        href: 'es/log.html#proximos',
+        more: 'Pedir presupuesto',
+        moreHref: 'es/spain.html?lugar=Asturias%20%28pr%C3%B3ximo%20viaje%20al%20archivo%20diocesano%20de%20Oviedo%29#contact'
+      },
+      en: {
+        badge: 'Requests open',
+        title: 'Next trip: Oviedo',
+        text: 'Ancestors from Asturias? Diocesan Archive of Oviedo. Requests until 20 December.',
+        action: 'See the poster and book',
+        href: 'log.html#proximos',
+        more: 'Ask for a quotation',
+        moreHref: 'spain.html?lugar=Asturias%20%28next%20trip%20to%20the%20diocesan%20archive%20of%20Oviedo%29#contact'
+      }
+    },
+    {
       id: 'madrid-2026-11',
       // Fecha de cierre aún sin definir: cuando la haya, añadir closes: 'AAAA-MM-DD' (y data-closes en la página de España y la bitácora).
       image: 'images/scenes/madrid-solicitudes.jpg',

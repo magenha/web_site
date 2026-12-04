@@ -575,6 +575,11 @@
   object-position: center 8%;
 }
 
+/* Posters whose key text sits mid-page (Oviedo): show «Solicitudes abiertas» and the closing date, not the header. */
+.trip-log__cover--poster-mid {
+  object-position: center 44%;
+}
+
 .trip-log__body {
   padding: 0.95rem 1rem 1.1rem;
 }
@@ -874,6 +879,10 @@ h3.trip-log__what {
 
   .trip-log__cover {
     aspect-ratio: 16 / 9;
+  }
+
+  .trip-log__cover--poster-mid {
+    object-position: center 58%;
   }
 
   .pedigree__controls {
