@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {'en': ROOT / 'cuba.html', 'es': ROOT / 'es/cuba.html'}
 RATINGS = ROOT / 'MAGENHA_DATA/cuba_researchers_ratings.json'
+COMMENTS = ROOT / 'MAGENHA_DATA/cuba_researchers_comments.json'   # written by the MAGENHA Manager (filters + owner review)
 FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScii5HHssRipUgv0L75o6Za05v8MHyt6XHAD_72PaJWtHqB0w/viewform?usp=pp_url&entry.1128160678='
 RATE_LINKS = {  # exactly the prefilled links supplied by the owner (one form, one preselected researcher each)
     'lz_flores': FORM + 'L.Z.+Flores',
@@ -189,6 +190,29 @@ class CubaPageTests(unittest.TestCase):
             url = [r for r in page.refs if r.endswith('.json')]
             self.assertFalse(url)  # read through data-ratings-url, checked below
             self.assertIn('MAGENHA_DATA/cuba_researchers_ratings.json', PAGES[lang].read_text(encoding='utf-8'))
+
+    def test_public_comments_hold_only_reviewed_text_and_no_contact_details(self):
+        import re
+        for lang, path in PAGES.items():
+            prefix = '../' if lang == 'es' else ''
+            self.assertIn(f'data-comments-url="{prefix}MAGENHA_DATA/cuba_researchers_comments.json"', path.read_text(encoding='utf-8'))
+        if not COMMENTS.exists():
+            self.skipTest('no comments file yet: the cards simply show no comments button')
+        data = json.loads(COMMENTS.read_text(encoding='utf-8'))
+        ratings = json.loads(RATINGS.read_text(encoding='utf-8'))
+        self.assertEqual(set(data), set(RATE_LINKS))
+        contact = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+|https?://|www\.|\+?\d[\d\s().-]{6,}\d')
+        for rid, entries in data.items():
+            self.assertIsInstance(entries, list, rid)
+            # a published comment always comes with a counted rating
+            self.assertLessEqual(len(entries), ratings[rid]['rating_count'], rid)
+            for e in entries:
+                self.assertEqual(set(e), {'rating', 'month', 'langs', 'text'}, rid)   # no e-mail, name, date or row
+                self.assertIn(e['rating'], range(1, 6), rid)
+                self.assertTrue(e['month'] is None or re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])', e['month']), rid)
+                self.assertTrue(e['langs'] and set(e['langs']) <= {'es', 'en'}, rid)
+                self.assertTrue(e['text'].strip(), rid)
+                self.assertIsNone(contact.search(e['text']), f'{rid}: contact details in a public comment')
 
     def test_spain_link_and_pending_suggestion_form(self):
         for lang, page in self.pages.items():

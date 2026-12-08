@@ -179,6 +179,19 @@ only its explicit public field allowlist; it does not copy the original explorer
   "Actualizar valoraciones de web_site" (Más → Web pública: valoraciones) or
   `~/.venv/bin/python3 tools/update_web_site.py`. It never commits or pushes. Never copy
   the export, comments or e-mails into this repository.
+- `MAGENHA_DATA/cuba_researchers_comments.json` (since 8 December 2026): `{id: [{rating,
+  month: "YYYY-MM", langs: ["es"|"en"], text}]}`, newest first, nothing else (no e-mail, name,
+  exact date or row). Written by the same Manager button and by Más → Web pública:
+  comentarios (`manager/web_comments_site.py`, filters in `manager/comment_filters.py`).
+  Only comments whose author ticked the publication consent and whose rating counts can be
+  there; those with no filter warning go automatically, the rest only after the owner's
+  review, with names, signatures, archive-access or political sentences replaced by «[…]».
+  Contact details and the owner's private words can never be published. `cuba.js` adds
+  "Read N comments" under the stars of each card that has comments and opens one shared
+  `<dialog>` with star and language filters (shown only when there is something to choose);
+  all text is inserted with `textContent`. A comment containing «[…]» gets a short note
+  saying MAGENHA left text out to protect personal data. No file or an empty list = no
+  button. `tests/test_cuba_page.py` checks the shape and that no text holds contact details.
 - Research resources (`#resources`, between the directory and the suggestion form): ten
   external archives, libraries and genealogy projects in three groups (genealogy and
   indexes, archives and digitized records, libraries and historical collections). They are

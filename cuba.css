@@ -1,4 +1,4 @@
-/* Genealogy in Cuba: researcher directory cards and star ratings. Shared layout comes from style.css. */
+/* Genealogy in Cuba: researcher directory cards, star ratings and the comments modal. Shared layout comes from style.css. */
 :root {
   --star-on: #b07a1f;
   --star-off: #dcd3c3;
@@ -199,6 +199,107 @@
 .rating__fill::before { content: "★★★★★"; }
 .rating--empty .rating__text,
 .rating--unavailable .rating__text { color: var(--muted); font-weight: 650; }
+
+/* Comments (cuba.js): «Read N comments» under the stars opens one shared modal with star and language filters. */
+.researcher-card__score { display: grid; gap: .45rem; justify-items: start; }
+.comments-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-900);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: var(--teal);
+  text-underline-offset: .22em;
+  cursor: pointer;
+}
+.comments-open:hover { color: var(--copper); text-decoration-color: currentColor; }
+.comments-open:focus-visible, .comments-chip:focus-visible, .comments-dialog__close:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+html.has-comments-dialog { overflow: hidden; }
+.comments-dialog {
+  width: min(760px, calc(100vw - 2rem));
+  max-height: min(88vh, 900px);
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--paper-pale);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.comments-dialog::backdrop { background: rgba(16, 43, 45, .55); }
+.comments-dialog__inner { max-height: inherit; overflow: auto; padding: 1.6rem 1.8rem 1.8rem; overscroll-behavior: contain; }
+.comments-dialog__head {
+  position: sticky;
+  top: -1.6rem;
+  z-index: 1;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: -1.6rem -1.8rem 0;
+  padding: 1.6rem 1.8rem .9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-pale);
+}
+.comments-dialog__head .eyebrow { margin-bottom: .35rem; }
+.comments-dialog__title { margin: 0; color: var(--ink-950); font-family: var(--serif); font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; }
+.comments-dialog__close {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink-900);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.comments-dialog__close:hover { border-color: var(--copper); background: var(--copper); color: var(--white); }
+.comments-dialog__note { margin: 1rem 0 0; color: var(--muted); font-size: .84rem; }
+.comments-filters { display: grid; gap: .6rem; margin-top: 1.1rem; }
+.comments-filters__group { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.comments-filters__label { min-width: 5.5rem; color: var(--ink-800); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.comments-chip {
+  min-height: 2.25rem;
+  padding: .3rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-900);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.comments-chip:hover { border-color: var(--ink-900); }
+.comments-chip[aria-pressed="true"] { border-color: var(--ink-900); background: var(--ink-900); color: var(--white); }
+.comments-dialog__count { margin: 1.1rem 0 .4rem; color: var(--muted); font-size: .82rem; font-weight: 700; }
+.comments-list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.comment { padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-left: 4px solid var(--gold); background: var(--white); }
+.comment__meta { display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; margin: 0 0 .55rem; color: var(--muted); font-size: .82rem; font-weight: 700; }
+.comment__stars { font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", sans-serif; font-size: 1.05rem; letter-spacing: .08em; line-height: 1; white-space: nowrap; }
+.comment__stars-on { color: var(--star-on); }
+.comment__stars-off { color: var(--star-off); }
+.comment__date::first-letter { text-transform: uppercase; }
+.comment__text { margin: 0; padding: 0; border: 0; color: var(--ink-900); font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
+.comment__text p { margin: 0 0 .7rem; }
+.comment__text p:last-child { margin-bottom: 0; }
+.comment__omitted { margin: .6rem 0 0; color: var(--muted); font-size: .76rem; font-style: italic; }
+@media (max-width: 720px) {
+  .comments-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; }
+  .comments-dialog__inner { height: 100%; padding: 1.2rem 1.1rem 1.6rem; }
+  .comments-dialog__head { top: -1.2rem; margin: -1.2rem -1.1rem 0; padding: 1.2rem 1.1rem .8rem; }
+  .researcher-card__score { justify-items: stretch; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comments-dialog[open] { animation: comments-in 180ms ease-out; }
+  @keyframes comments-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+}
 
 /* Research resources: plain static cards in three groups, as research tools (logo strip, no colour band). */
 .resource-group { margin-top: 2.6rem; }
